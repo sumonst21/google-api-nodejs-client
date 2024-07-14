@@ -1757,6 +1757,9 @@ export namespace compute_v1 {
      * The backend service timeout has a different meaning depending on the type of load balancer. For more information see, Backend service settings. The default is 30 seconds. The full range of timeout values allowed goes from 1 through 2,147,483,647 seconds. This value can be overridden in the PathMatcher configuration of the UrlMap that references this backend service. Not supported when the backend service is referenced by a URL map that is bound to target gRPC proxy that has validateForProxyless field set to true. Instead, use maxStreamDuration.
      */
     timeoutSec?: number | null;
+    /**
+     * [Output Only] List of resources referencing given backend service.
+     */
     usedBy?: Schema$BackendServiceUsedBy[];
   }
   /**
@@ -2078,6 +2081,9 @@ export namespace compute_v1 {
     } | null;
   }
   export interface Schema$BackendServiceUsedBy {
+    /**
+     * [Output Only] Server-defined URL for resources referencing given BackendService like UrlMaps, TargetTcpProxies, TargetSslProxies and ForwardingRule.
+     */
     reference?: string | null;
   }
   export interface Schema$BfdPacket {
@@ -5775,7 +5781,7 @@ export namespace compute_v1 {
      */
     autoHealingPolicies?: Schema$InstanceGroupManagerAutoHealingPolicy[];
     /**
-     * The base instance name to use for instances in this group. The value must be 1-58 characters long. Instances are named by appending a hyphen and a random four-character string to the base instance name. The base instance name must comply with RFC1035.
+     * The base instance name is a prefix that you want to attach to the names of all VMs in a MIG. The maximum character length is 58 and the name must comply with RFC1035 format. When a VM is created in the group, the MIG appends a hyphen and a random four-character string to the base instance name. If you want the MIG to assign sequential numbers instead of a random string, then end the base instance name with a hyphen followed by one or more hash symbols. The hash symbols indicate the number of digits. For example, a base instance name of "vm-###" results in "vm-001" as a VM name. @pattern [a-z](([-a-z0-9]{0,57\})|([-a-z0-9]{0,52\}-#{1,10\}(\\[[0-9]{1,10\}\\])?))
      */
     baseInstanceName?: string | null;
     /**
@@ -13519,6 +13525,10 @@ export namespace compute_v1 {
      */
     automaticRestart?: boolean | null;
     /**
+     * Specifies the availability domain to place the instance in. The value must be a number between 1 and the number of availability domains specified in the spread placement policy attached to the instance.
+     */
+    availabilityDomain?: number | null;
+    /**
      * Specifies the termination action for the instance.
      */
     instanceTerminationAction?: string | null;
@@ -17540,7 +17550,7 @@ export namespace compute_v1 {
      */
     selfLink?: string | null;
     /**
-     * The stack type for this VPN gateway to identify the IP protocols that are enabled. Possible values are: IPV4_ONLY, IPV4_IPV6. If not specified, IPV4_ONLY will be used.
+     * The stack type for this VPN gateway to identify the IP protocols that are enabled. Possible values are: IPV4_ONLY, IPV4_IPV6, IPV6_ONLY. If not specified, IPV4_ONLY is used if the gateway IP version is IPV4, or IPV4_IPV6 if the gateway IP version is IPV6.
      */
     stackType?: string | null;
     /**
@@ -78463,7 +78473,7 @@ export namespace compute_v1 {
     }
 
     /**
-     * Returns the specified Region resource. To decrease latency for this method, you can optionally omit any unneeded information from the response by using a field mask. This practice is especially recommended for unused quota information (the `quotas` field). To exclude one or more fields, set your request's `fields` query parameter to only include the fields you need. For example, to only include the `id` and `selfLink` fields, add the query parameter `?fields=id,selfLink` to your request.
+     * Returns the specified Region resource. To decrease latency for this method, you can optionally omit any unneeded information from the response by using a field mask. This practice is especially recommended for unused quota information (the `quotas` field). To exclude one or more fields, set your request's `fields` query parameter to only include the fields you need. For example, to only include the `id` and `selfLink` fields, add the query parameter `?fields=id,selfLink` to your request. This method fails if the quota information is unavailable for the region and if the organization policy constraint compute.requireBasicQuotaInResponse is enforced. This constraint, when enforced, disables the fail-open behaviour when quota information (the `items.quotas` field) is unavailable for the region. It is recommended to use the default setting for the constraint unless your application requires the fail-closed behaviour for this method.
      *
      * @param params - Parameters for request
      * @param options - Optionally override request options, such as `url`, `method`, and `encoding`.

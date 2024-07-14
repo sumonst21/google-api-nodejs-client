@@ -867,6 +867,10 @@ export namespace compute_alpha {
      * ID of the instance template used to populate reservation properties.
      */
     sourceInstanceTemplateId?: string | null;
+    /**
+     * Per service utilization breakdown. The Key is the Google Cloud managed service name.
+     */
+    utilizations?: {[key: string]: string} | null;
   }
   export interface Schema$AllocationSpecificSKUAllocationAllocatedInstancePropertiesReservedDisk {
     /**
@@ -1521,6 +1525,10 @@ export namespace compute_alpha {
      */
     capacityScaler?: number | null;
     /**
+     * List of custom metrics that are used for CUSTOM_METRICS BalancingMode and WEIGHTED_ROUND_ROBIN BackendService locality_lb_policy.
+     */
+    customMetrics?: Schema$BackendCustomMetric[];
+    /**
      * An optional description of this resource. Provide this property when you create the resource.
      */
     description?: string | null;
@@ -1748,6 +1756,23 @@ export namespace compute_alpha {
     } | null;
   }
   /**
+   * Custom Metrics are used for CUSTOM_METRICS balancing_mode and WEIGHTED_ROUND_ROBIN BackendService locality_lb_policy.
+   */
+  export interface Schema$BackendCustomMetric {
+    /**
+     * If true, the metric data is collected and reported to Cloud Monitoring, but is not used for load balancing.
+     */
+    dryRun?: boolean | null;
+    /**
+     * Optional parameter to define a target utilization for the Custom Metrics balancing mode. The valid range is [0.0, 1.0].
+     */
+    maxUtilization?: number | null;
+    /**
+     * Name of a custom utilization signal. The name must be 1-24 characters long, and comply with RFC1035. Specifically, the name must be 1-24 characters long and match the regular expression [a-z]([-a-z0-9]*[a-z0-9])? which means the first character must be a lowercase letter, and all following characters must be a dash, lowercase letter, or digit, except the last character, which cannot be a dash. For usage guidelines, see Custom Metrics balancing mode. This field can only be used for a global or regional backend service with the loadBalancingScheme set to EXTERNAL_MANAGED, INTERNAL_MANAGED INTERNAL_SELF_MANAGED.
+     */
+    name?: string | null;
+  }
+  /**
    * Represents a Backend Service resource. A backend service defines how Google Cloud load balancers distribute traffic. The backend service configuration contains a set of values, such as the protocol used to connect to backends, various distribution and session settings, health checks, and timeouts. These settings provide fine-grained control over how your load balancer behaves. Most of the settings have default values that allow for easy configuration if you need to get started quickly. Backend services in Google Compute Engine can be either regionally or globally scoped. * [Global](https://cloud.google.com/compute/docs/reference/rest/alpha/backendServices) * [Regional](https://cloud.google.com/compute/docs/reference/rest/alpha/regionBackendServices) For more information, see Backend Services.
    */
   export interface Schema$BackendService {
@@ -1934,6 +1959,9 @@ export namespace compute_alpha {
      * The backend service timeout has a different meaning depending on the type of load balancer. For more information see, Backend service settings. The default is 30 seconds. The full range of timeout values allowed goes from 1 through 2,147,483,647 seconds. This value can be overridden in the PathMatcher configuration of the UrlMap that references this backend service. Not supported when the backend service is referenced by a URL map that is bound to target gRPC proxy that has validateForProxyless field set to true. Instead, use maxStreamDuration.
      */
     timeoutSec?: number | null;
+    /**
+     * [Output Only] List of resources referencing given backend service.
+     */
     usedBy?: Schema$BackendServiceUsedBy[];
     /**
      * The network scope of the backends that can be added to the backend service. This field can be either GLOBAL_VPC_NETWORK or REGIONAL_VPC_NETWORK. A backend service with the VPC scope set to GLOBAL_VPC_NETWORK is only allowed to have backends in global VPC networks. When the VPC scope is set to REGIONAL_VPC_NETWORK the backend service is only allowed to have backends in regional networks in the same scope as the backend service. Note: if not specified then GLOBAL_VPC_NETWORK will be used.
@@ -2340,6 +2368,9 @@ export namespace compute_alpha {
     } | null;
   }
   export interface Schema$BackendServiceUsedBy {
+    /**
+     * [Output Only] Server-defined URL for resources referencing given BackendService like UrlMaps, TargetTcpProxies, TargetSslProxies and ForwardingRule.
+     */
     reference?: string | null;
   }
   export interface Schema$BfdPacket {
@@ -2775,6 +2806,10 @@ export namespace compute_alpha {
      */
     creationTimestamp?: string | null;
     /**
+     * [Input Only] Optional, specifies the CUD end time requested by the customer in RFC3339 text format. Needed when the customer wants CUD's end date is later than the start date + term duration.
+     */
+    customEndTimestamp?: string | null;
+    /**
      * An optional description of this resource. Provide this property when you create the resource.
      */
     description?: string | null;
@@ -2930,6 +2965,10 @@ export namespace compute_alpha {
      * [Output Only] An optional, contains all the needed information of cancellation.
      */
     cancellationInformation?: Schema$CommitmentResourceStatusCancellationInformation;
+    /**
+     * [Output Only] Indicates the end time of customer's eligibility to send custom term requests in RFC3339 text format. Term extension requests that (not the end time in the request) after this time will be rejected.
+     */
+    customTermEligibilityEndTimestamp?: string | null;
   }
   export interface Schema$CommitmentResourceStatusCancellationInformation {
     /**
@@ -6814,7 +6853,7 @@ export namespace compute_alpha {
      */
     autoHealingPolicies?: Schema$InstanceGroupManagerAutoHealingPolicy[];
     /**
-     * The base instance name to use for instances in this group. The value must be 1-58 characters long. Instances are named by appending a hyphen and a random four-character string to the base instance name. The base instance name must comply with RFC1035.
+     * The base instance name is a prefix that you want to attach to the names of all VMs in a MIG. The maximum character length is 58 and the name must comply with RFC1035 format. When a VM is created in the group, the MIG appends a hyphen and a random four-character string to the base instance name. If you want the MIG to assign sequential numbers instead of a random string, then end the base instance name with a hyphen followed by one or more hash symbols. The hash symbols indicate the number of digits. For example, a base instance name of "vm-###" results in "vm-001" as a VM name. @pattern [a-z](([-a-z0-9]{0,57\})|([-a-z0-9]{0,52\}-#{1,10\}(\\[[0-9]{1,10\}\\])?))
      */
     baseInstanceName?: string | null;
     /**
@@ -10952,10 +10991,6 @@ export namespace compute_alpha {
      */
     clientDestinationPort?: number | null;
     /**
-     * Represents the port number to which PSC consumer sends packets. Only valid for network endpoint groups created with CLIENT_PORT_PER_ENDPOINT mapping mode.
-     */
-    clientPort?: number | null;
-    /**
      * Optional fully qualified domain name of network endpoint. This can only be specified when NetworkEndpointGroup.network_endpoint_type is NON_GCP_FQDN_PORT.
      */
     fqdn?: string | null;
@@ -10992,10 +11027,6 @@ export namespace compute_alpha {
      * Only valid when networkEndpointType is SERVERLESS. Only one of cloudRun, appEngine or cloudFunction may be set.
      */
     appEngine?: Schema$NetworkEndpointGroupAppEngine;
-    /**
-     * Only valid when networkEndpointType is GCE_VM_IP_PORT and the NEG is regional.
-     */
-    clientPortMappingMode?: string | null;
     /**
      * Only valid when networkEndpointType is SERVERLESS. Only one of cloudRun, appEngine or cloudFunction may be set.
      */
@@ -15060,6 +15091,7 @@ export namespace compute_alpha {
      * Resource policy applicable to VMs for infrastructure maintenance.
      */
     vmMaintenancePolicy?: Schema$ResourcePolicyVmMaintenancePolicy;
+    workloadPolicy?: Schema$ResourcePolicyWorkloadPolicy;
   }
   /**
    * Contains a list of resourcePolicies.
@@ -15357,6 +15389,12 @@ export namespace compute_alpha {
     startTime?: string | null;
   }
   /**
+   * Represents the workload policy.
+   */
+  export interface Schema$ResourcePolicyWorkloadPolicy {
+    type?: string | null;
+  }
+  /**
    * Contains output only fields. Use this sub-message for actual values set on Instance attributes as compared to the value requested by the user (intent) in their instance CRUD calls.
    */
   export interface Schema$ResourceStatus {
@@ -15389,7 +15427,7 @@ export namespace compute_alpha {
   }
   export interface Schema$ResourceStatusScheduling {
     /**
-     * Specifies the availability domain (AD), which this instance should be scheduled on. The AD belongs to the spread GroupPlacementPolicy resource policy that has been assigned to the instance. Specify a value between 1-max count of availability domains in your GroupPlacementPolicy. See go/placement-policy-extension for more details.
+     * Specifies the availability domain to place the instance in. The value must be a number between 1 and the number of availability domains specified in the spread placement policy attached to the instance.
      */
     availabilityDomain?: number | null;
     /**
@@ -16608,7 +16646,7 @@ export namespace compute_alpha {
      */
     automaticRestart?: boolean | null;
     /**
-     * Specifies the availability domain (AD), which this instance should be scheduled on. The AD belongs to the spread GroupPlacementPolicy resource policy that has been assigned to the instance. Specify a value between 1-max count of availability domains in your GroupPlacementPolicy. See go/placement-policy-extension for more details.
+     * Specifies the availability domain to place the instance in. The value must be a number between 1 and the number of availability domains specified in the spread placement policy attached to the instance.
      */
     availabilityDomain?: number | null;
     /**
@@ -21365,7 +21403,7 @@ export namespace compute_alpha {
      */
     selfLink?: string | null;
     /**
-     * The stack type for this VPN gateway to identify the IP protocols that are enabled. Possible values are: IPV4_ONLY, IPV4_IPV6. If not specified, IPV4_ONLY will be used.
+     * The stack type for this VPN gateway to identify the IP protocols that are enabled. Possible values are: IPV4_ONLY, IPV4_IPV6, IPV6_ONLY. If not specified, IPV4_ONLY is used if the gateway IP version is IPV4, or IPV4_IPV6 if the gateway IP version is IPV6.
      */
     stackType?: string | null;
     /**
@@ -93981,7 +94019,7 @@ export namespace compute_alpha {
     }
 
     /**
-     * Returns the specified Region resource. To decrease latency for this method, you can optionally omit any unneeded information from the response by using a field mask. This practice is especially recommended for unused quota information (the `quotas` field). To exclude one or more fields, set your request's `fields` query parameter to only include the fields you need. For example, to only include the `id` and `selfLink` fields, add the query parameter `?fields=id,selfLink` to your request.
+     * Returns the specified Region resource. To decrease latency for this method, you can optionally omit any unneeded information from the response by using a field mask. This practice is especially recommended for unused quota information (the `quotas` field). To exclude one or more fields, set your request's `fields` query parameter to only include the fields you need. For example, to only include the `id` and `selfLink` fields, add the query parameter `?fields=id,selfLink` to your request. This method fails if the quota information is unavailable for the region and if the organization policy constraint compute.requireBasicQuotaInResponse is enforced. This constraint, when enforced, disables the fail-open behaviour when quota information (the `items.quotas` field) is unavailable for the region. It is recommended to use the default setting for the constraint unless your application requires the fail-closed behaviour for this method.
      *
      * @param params - Parameters for request
      * @param options - Optionally override request options, such as `url`, `method`, and `encoding`.

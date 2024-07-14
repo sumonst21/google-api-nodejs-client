@@ -1803,11 +1803,18 @@ export namespace compute_beta {
      * Type of session affinity to use. The default is NONE. Only NONE and HEADER_FIELD are supported when the backend service is referenced by a URL map that is bound to target gRPC proxy that has validateForProxyless field set to true. For more details, see: [Session Affinity](https://cloud.google.com/load-balancing/docs/backend-service#session_affinity).
      */
     sessionAffinity?: string | null;
+    /**
+     * Describes the HTTP cookie used for stateful session affinity. This field is applicable and required if the sessionAffinity is set to STRONG_COOKIE_AFFINITY.
+     */
+    strongSessionAffinityCookie?: Schema$BackendServiceHttpCookie;
     subsetting?: Schema$Subsetting;
     /**
      * The backend service timeout has a different meaning depending on the type of load balancer. For more information see, Backend service settings. The default is 30 seconds. The full range of timeout values allowed goes from 1 through 2,147,483,647 seconds. This value can be overridden in the PathMatcher configuration of the UrlMap that references this backend service. Not supported when the backend service is referenced by a URL map that is bound to target gRPC proxy that has validateForProxyless field set to true. Instead, use maxStreamDuration.
      */
     timeoutSec?: number | null;
+    /**
+     * [Output Only] List of resources referencing given backend service.
+     */
     usedBy?: Schema$BackendServiceUsedBy[];
   }
   /**
@@ -1975,6 +1982,23 @@ export namespace compute_beta {
     kind?: string | null;
   }
   /**
+   * The HTTP cookie used for stateful session affinity.
+   */
+  export interface Schema$BackendServiceHttpCookie {
+    /**
+     * Name of the cookie.
+     */
+    name?: string | null;
+    /**
+     * Path to set for the cookie.
+     */
+    path?: string | null;
+    /**
+     * Lifetime of the cookie.
+     */
+    ttl?: Schema$Duration;
+  }
+  /**
    * Identity-Aware Proxy
    */
   export interface Schema$BackendServiceIAP {
@@ -2129,6 +2153,9 @@ export namespace compute_beta {
     } | null;
   }
   export interface Schema$BackendServiceUsedBy {
+    /**
+     * [Output Only] Server-defined URL for resources referencing given BackendService like UrlMaps, TargetTcpProxies, TargetSslProxies and ForwardingRule.
+     */
     reference?: string | null;
   }
   export interface Schema$BfdPacket {
@@ -3822,6 +3849,10 @@ export namespace compute_beta {
      * Name of the resource. For Organization Firewall Policies it's a [Output Only] numeric ID allocated by Google Cloud which uniquely identifies the Organization Firewall Policy.
      */
     name?: string | null;
+    /**
+     * A list of packet mirroring rules that belong to this policy.
+     */
+    packetMirroringRules?: Schema$FirewallPolicyRule[];
     /**
      * [Output Only] The parent of the firewall policy. This field is not applicable to network firewall policies.
      */
@@ -6252,7 +6283,7 @@ export namespace compute_beta {
      */
     autoHealingPolicies?: Schema$InstanceGroupManagerAutoHealingPolicy[];
     /**
-     * The base instance name to use for instances in this group. The value must be 1-58 characters long. Instances are named by appending a hyphen and a random four-character string to the base instance name. The base instance name must comply with RFC1035.
+     * The base instance name is a prefix that you want to attach to the names of all VMs in a MIG. The maximum character length is 58 and the name must comply with RFC1035 format. When a VM is created in the group, the MIG appends a hyphen and a random four-character string to the base instance name. If you want the MIG to assign sequential numbers instead of a random string, then end the base instance name with a hyphen followed by one or more hash symbols. The hash symbols indicate the number of digits. For example, a base instance name of "vm-###" results in "vm-001" as a VM name. @pattern [a-z](([-a-z0-9]{0,57\})|([-a-z0-9]{0,52\}-#{1,10\}(\\[[0-9]{1,10\}\\])?))
      */
     baseInstanceName?: string | null;
     /**
@@ -7400,6 +7431,10 @@ export namespace compute_beta {
      * [Output Only] The name of the firewall policy.
      */
     name?: string | null;
+    /**
+     * [Output only] Priority of firewall policy association. Not applicable for type=HIERARCHY.
+     */
+    priority?: number | null;
     /**
      * The rules that apply to the network.
      */
@@ -9876,10 +9911,6 @@ export namespace compute_beta {
      */
     clientDestinationPort?: number | null;
     /**
-     * Represents the port number to which PSC consumer sends packets. Only valid for network endpoint groups created with CLIENT_PORT_PER_ENDPOINT mapping mode.
-     */
-    clientPort?: number | null;
-    /**
      * Optional fully qualified domain name of network endpoint. This can only be specified when NetworkEndpointGroup.network_endpoint_type is NON_GCP_FQDN_PORT.
      */
     fqdn?: string | null;
@@ -9912,10 +9943,6 @@ export namespace compute_beta {
      * Only valid when networkEndpointType is SERVERLESS. Only one of cloudRun, appEngine or cloudFunction may be set.
      */
     appEngine?: Schema$NetworkEndpointGroupAppEngine;
-    /**
-     * Only valid when networkEndpointType is GCE_VM_IP_PORT and the NEG is regional.
-     */
-    clientPortMappingMode?: string | null;
     /**
      * Only valid when networkEndpointType is SERVERLESS. Only one of cloudRun, appEngine or cloudFunction may be set.
      */
@@ -12844,6 +12871,10 @@ export namespace compute_beta {
      */
     name?: string | null;
     /**
+     * [Output only] Priority of firewall policy association. Not applicable for type=HIERARCHY.
+     */
+    priority?: number | null;
+    /**
      * The rules that apply to the network.
      */
     rules?: Schema$FirewallPolicyRule[];
@@ -13449,6 +13480,10 @@ export namespace compute_beta {
     upcomingMaintenance?: Schema$UpcomingMaintenance;
   }
   export interface Schema$ResourceStatusScheduling {
+    /**
+     * Specifies the availability domain to place the instance in. The value must be a number between 1 and the number of availability domains specified in the spread placement policy attached to the instance.
+     */
+    availabilityDomain?: number | null;
     /**
      * Time in future when the instance will be terminated in RFC3339 text format.
      */
@@ -14538,6 +14573,10 @@ export namespace compute_beta {
      * Specifies whether the instance should be automatically restarted if it is terminated by Compute Engine (not terminated by a user). You can only set the automatic restart option for standard instances. Preemptible instances cannot be automatically restarted. By default, this is set to true so an instance is automatically restarted if it is terminated by Compute Engine.
      */
     automaticRestart?: boolean | null;
+    /**
+     * Specifies the availability domain to place the instance in. The value must be a number between 1 and the number of availability domains specified in the spread placement policy attached to the instance.
+     */
+    availabilityDomain?: number | null;
     /**
      * Specify the time in seconds for host error detection, the value must be within the range of [90, 330] with the increment of 30, if unset, the default behavior of host error recovery will be used.
      */
@@ -18817,7 +18856,7 @@ export namespace compute_beta {
      */
     selfLink?: string | null;
     /**
-     * The stack type for this VPN gateway to identify the IP protocols that are enabled. Possible values are: IPV4_ONLY, IPV4_IPV6. If not specified, IPV4_ONLY will be used.
+     * The stack type for this VPN gateway to identify the IP protocols that are enabled. Possible values are: IPV4_ONLY, IPV4_IPV6, IPV6_ONLY. If not specified, IPV4_ONLY is used if the gateway IP version is IPV4, or IPV4_IPV6 if the gateway IP version is IPV6.
      */
     stackType?: string | null;
     /**
@@ -27708,6 +27747,96 @@ export namespace compute_beta {
     }
 
     /**
+     * Inserts a packet mirroring rule into a firewall policy.
+     *
+     * @param params - Parameters for request
+     * @param options - Optionally override request options, such as `url`, `method`, and `encoding`.
+     * @param callback - Optional callback that handles the response.
+     * @returns A promise if used with async/await, or void if used with a callback.
+     */
+    addPacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Addpacketmirroringrule,
+      options: StreamMethodOptions
+    ): GaxiosPromise<Readable>;
+    addPacketMirroringRule(
+      params?: Params$Resource$Firewallpolicies$Addpacketmirroringrule,
+      options?: MethodOptions
+    ): GaxiosPromise<Schema$Operation>;
+    addPacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Addpacketmirroringrule,
+      options: StreamMethodOptions | BodyResponseCallback<Readable>,
+      callback: BodyResponseCallback<Readable>
+    ): void;
+    addPacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Addpacketmirroringrule,
+      options: MethodOptions | BodyResponseCallback<Schema$Operation>,
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    addPacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Addpacketmirroringrule,
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    addPacketMirroringRule(
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    addPacketMirroringRule(
+      paramsOrCallback?:
+        | Params$Resource$Firewallpolicies$Addpacketmirroringrule
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>,
+      optionsOrCallback?:
+        | MethodOptions
+        | StreamMethodOptions
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>,
+      callback?:
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>
+    ): void | GaxiosPromise<Schema$Operation> | GaxiosPromise<Readable> {
+      let params = (paramsOrCallback ||
+        {}) as Params$Resource$Firewallpolicies$Addpacketmirroringrule;
+      let options = (optionsOrCallback || {}) as MethodOptions;
+
+      if (typeof paramsOrCallback === 'function') {
+        callback = paramsOrCallback;
+        params = {} as Params$Resource$Firewallpolicies$Addpacketmirroringrule;
+        options = {};
+      }
+
+      if (typeof optionsOrCallback === 'function') {
+        callback = optionsOrCallback;
+        options = {};
+      }
+
+      const rootUrl = options.rootUrl || 'https://compute.googleapis.com/';
+      const parameters = {
+        options: Object.assign(
+          {
+            url: (
+              rootUrl +
+              '/compute/beta/locations/global/firewallPolicies/{firewallPolicy}/addPacketMirroringRule'
+            ).replace(/([^:]\/)\/+/g, '$1'),
+            method: 'POST',
+            apiVersion: '',
+          },
+          options
+        ),
+        params,
+        requiredParams: ['firewallPolicy'],
+        pathParams: ['firewallPolicy'],
+        context: this.context,
+      };
+      if (callback) {
+        createAPIRequest<Schema$Operation>(
+          parameters,
+          callback as BodyResponseCallback<unknown>
+        );
+      } else {
+        return createAPIRequest<Schema$Operation>(parameters);
+      }
+    }
+
+    /**
      * Inserts a rule into a firewall policy.
      *
      * @param params - Parameters for request
@@ -28239,6 +28368,99 @@ export namespace compute_beta {
         );
       } else {
         return createAPIRequest<Schema$Policy>(parameters);
+      }
+    }
+
+    /**
+     * Gets a packet mirroring rule of the specified priority.
+     *
+     * @param params - Parameters for request
+     * @param options - Optionally override request options, such as `url`, `method`, and `encoding`.
+     * @param callback - Optional callback that handles the response.
+     * @returns A promise if used with async/await, or void if used with a callback.
+     */
+    getPacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Getpacketmirroringrule,
+      options: StreamMethodOptions
+    ): GaxiosPromise<Readable>;
+    getPacketMirroringRule(
+      params?: Params$Resource$Firewallpolicies$Getpacketmirroringrule,
+      options?: MethodOptions
+    ): GaxiosPromise<Schema$FirewallPolicyRule>;
+    getPacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Getpacketmirroringrule,
+      options: StreamMethodOptions | BodyResponseCallback<Readable>,
+      callback: BodyResponseCallback<Readable>
+    ): void;
+    getPacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Getpacketmirroringrule,
+      options: MethodOptions | BodyResponseCallback<Schema$FirewallPolicyRule>,
+      callback: BodyResponseCallback<Schema$FirewallPolicyRule>
+    ): void;
+    getPacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Getpacketmirroringrule,
+      callback: BodyResponseCallback<Schema$FirewallPolicyRule>
+    ): void;
+    getPacketMirroringRule(
+      callback: BodyResponseCallback<Schema$FirewallPolicyRule>
+    ): void;
+    getPacketMirroringRule(
+      paramsOrCallback?:
+        | Params$Resource$Firewallpolicies$Getpacketmirroringrule
+        | BodyResponseCallback<Schema$FirewallPolicyRule>
+        | BodyResponseCallback<Readable>,
+      optionsOrCallback?:
+        | MethodOptions
+        | StreamMethodOptions
+        | BodyResponseCallback<Schema$FirewallPolicyRule>
+        | BodyResponseCallback<Readable>,
+      callback?:
+        | BodyResponseCallback<Schema$FirewallPolicyRule>
+        | BodyResponseCallback<Readable>
+    ):
+      | void
+      | GaxiosPromise<Schema$FirewallPolicyRule>
+      | GaxiosPromise<Readable> {
+      let params = (paramsOrCallback ||
+        {}) as Params$Resource$Firewallpolicies$Getpacketmirroringrule;
+      let options = (optionsOrCallback || {}) as MethodOptions;
+
+      if (typeof paramsOrCallback === 'function') {
+        callback = paramsOrCallback;
+        params = {} as Params$Resource$Firewallpolicies$Getpacketmirroringrule;
+        options = {};
+      }
+
+      if (typeof optionsOrCallback === 'function') {
+        callback = optionsOrCallback;
+        options = {};
+      }
+
+      const rootUrl = options.rootUrl || 'https://compute.googleapis.com/';
+      const parameters = {
+        options: Object.assign(
+          {
+            url: (
+              rootUrl +
+              '/compute/beta/locations/global/firewallPolicies/{firewallPolicy}/getPacketMirroringRule'
+            ).replace(/([^:]\/)\/+/g, '$1'),
+            method: 'GET',
+            apiVersion: '',
+          },
+          options
+        ),
+        params,
+        requiredParams: ['firewallPolicy'],
+        pathParams: ['firewallPolicy'],
+        context: this.context,
+      };
+      if (callback) {
+        createAPIRequest<Schema$FirewallPolicyRule>(
+          parameters,
+          callback as BodyResponseCallback<unknown>
+        );
+      } else {
+        return createAPIRequest<Schema$FirewallPolicyRule>(parameters);
       }
     }
 
@@ -28784,6 +29006,97 @@ export namespace compute_beta {
     }
 
     /**
+     * Patches a packet mirroring rule of the specified priority.
+     *
+     * @param params - Parameters for request
+     * @param options - Optionally override request options, such as `url`, `method`, and `encoding`.
+     * @param callback - Optional callback that handles the response.
+     * @returns A promise if used with async/await, or void if used with a callback.
+     */
+    patchPacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Patchpacketmirroringrule,
+      options: StreamMethodOptions
+    ): GaxiosPromise<Readable>;
+    patchPacketMirroringRule(
+      params?: Params$Resource$Firewallpolicies$Patchpacketmirroringrule,
+      options?: MethodOptions
+    ): GaxiosPromise<Schema$Operation>;
+    patchPacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Patchpacketmirroringrule,
+      options: StreamMethodOptions | BodyResponseCallback<Readable>,
+      callback: BodyResponseCallback<Readable>
+    ): void;
+    patchPacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Patchpacketmirroringrule,
+      options: MethodOptions | BodyResponseCallback<Schema$Operation>,
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    patchPacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Patchpacketmirroringrule,
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    patchPacketMirroringRule(
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    patchPacketMirroringRule(
+      paramsOrCallback?:
+        | Params$Resource$Firewallpolicies$Patchpacketmirroringrule
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>,
+      optionsOrCallback?:
+        | MethodOptions
+        | StreamMethodOptions
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>,
+      callback?:
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>
+    ): void | GaxiosPromise<Schema$Operation> | GaxiosPromise<Readable> {
+      let params = (paramsOrCallback ||
+        {}) as Params$Resource$Firewallpolicies$Patchpacketmirroringrule;
+      let options = (optionsOrCallback || {}) as MethodOptions;
+
+      if (typeof paramsOrCallback === 'function') {
+        callback = paramsOrCallback;
+        params =
+          {} as Params$Resource$Firewallpolicies$Patchpacketmirroringrule;
+        options = {};
+      }
+
+      if (typeof optionsOrCallback === 'function') {
+        callback = optionsOrCallback;
+        options = {};
+      }
+
+      const rootUrl = options.rootUrl || 'https://compute.googleapis.com/';
+      const parameters = {
+        options: Object.assign(
+          {
+            url: (
+              rootUrl +
+              '/compute/beta/locations/global/firewallPolicies/{firewallPolicy}/patchPacketMirroringRule'
+            ).replace(/([^:]\/)\/+/g, '$1'),
+            method: 'POST',
+            apiVersion: '',
+          },
+          options
+        ),
+        params,
+        requiredParams: ['firewallPolicy'],
+        pathParams: ['firewallPolicy'],
+        context: this.context,
+      };
+      if (callback) {
+        createAPIRequest<Schema$Operation>(
+          parameters,
+          callback as BodyResponseCallback<unknown>
+        );
+      } else {
+        return createAPIRequest<Schema$Operation>(parameters);
+      }
+    }
+
+    /**
      * Patches a rule of the specified priority.
      *
      * @param params - Parameters for request
@@ -28938,6 +29251,97 @@ export namespace compute_beta {
             url: (
               rootUrl +
               '/compute/beta/locations/global/firewallPolicies/{firewallPolicy}/removeAssociation'
+            ).replace(/([^:]\/)\/+/g, '$1'),
+            method: 'POST',
+            apiVersion: '',
+          },
+          options
+        ),
+        params,
+        requiredParams: ['firewallPolicy'],
+        pathParams: ['firewallPolicy'],
+        context: this.context,
+      };
+      if (callback) {
+        createAPIRequest<Schema$Operation>(
+          parameters,
+          callback as BodyResponseCallback<unknown>
+        );
+      } else {
+        return createAPIRequest<Schema$Operation>(parameters);
+      }
+    }
+
+    /**
+     * Deletes a packet mirroring rule of the specified priority.
+     *
+     * @param params - Parameters for request
+     * @param options - Optionally override request options, such as `url`, `method`, and `encoding`.
+     * @param callback - Optional callback that handles the response.
+     * @returns A promise if used with async/await, or void if used with a callback.
+     */
+    removePacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Removepacketmirroringrule,
+      options: StreamMethodOptions
+    ): GaxiosPromise<Readable>;
+    removePacketMirroringRule(
+      params?: Params$Resource$Firewallpolicies$Removepacketmirroringrule,
+      options?: MethodOptions
+    ): GaxiosPromise<Schema$Operation>;
+    removePacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Removepacketmirroringrule,
+      options: StreamMethodOptions | BodyResponseCallback<Readable>,
+      callback: BodyResponseCallback<Readable>
+    ): void;
+    removePacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Removepacketmirroringrule,
+      options: MethodOptions | BodyResponseCallback<Schema$Operation>,
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    removePacketMirroringRule(
+      params: Params$Resource$Firewallpolicies$Removepacketmirroringrule,
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    removePacketMirroringRule(
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    removePacketMirroringRule(
+      paramsOrCallback?:
+        | Params$Resource$Firewallpolicies$Removepacketmirroringrule
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>,
+      optionsOrCallback?:
+        | MethodOptions
+        | StreamMethodOptions
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>,
+      callback?:
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>
+    ): void | GaxiosPromise<Schema$Operation> | GaxiosPromise<Readable> {
+      let params = (paramsOrCallback ||
+        {}) as Params$Resource$Firewallpolicies$Removepacketmirroringrule;
+      let options = (optionsOrCallback || {}) as MethodOptions;
+
+      if (typeof paramsOrCallback === 'function') {
+        callback = paramsOrCallback;
+        params =
+          {} as Params$Resource$Firewallpolicies$Removepacketmirroringrule;
+        options = {};
+      }
+
+      if (typeof optionsOrCallback === 'function') {
+        callback = optionsOrCallback;
+        options = {};
+      }
+
+      const rootUrl = options.rootUrl || 'https://compute.googleapis.com/';
+      const parameters = {
+        options: Object.assign(
+          {
+            url: (
+              rootUrl +
+              '/compute/beta/locations/global/firewallPolicies/{firewallPolicy}/removePacketMirroringRule'
             ).replace(/([^:]\/)\/+/g, '$1'),
             method: 'POST',
             apiVersion: '',
@@ -29251,6 +29655,22 @@ export namespace compute_beta {
      */
     requestBody?: Schema$FirewallPolicyAssociation;
   }
+  export interface Params$Resource$Firewallpolicies$Addpacketmirroringrule
+    extends StandardParameters {
+    /**
+     * Name of the firewall policy to update.
+     */
+    firewallPolicy?: string;
+    /**
+     * An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).
+     */
+    requestId?: string;
+
+    /**
+     * Request body metadata
+     */
+    requestBody?: Schema$FirewallPolicyRule;
+  }
   export interface Params$Resource$Firewallpolicies$Addrule
     extends StandardParameters {
     /**
@@ -29321,6 +29741,17 @@ export namespace compute_beta {
      * Name or id of the resource for this request.
      */
     resource?: string;
+  }
+  export interface Params$Resource$Firewallpolicies$Getpacketmirroringrule
+    extends StandardParameters {
+    /**
+     * Name of the firewall policy to which the queried rule belongs.
+     */
+    firewallPolicy?: string;
+    /**
+     * The priority of the rule to get from the firewall policy.
+     */
+    priority?: number;
   }
   export interface Params$Resource$Firewallpolicies$Getrule
     extends StandardParameters {
@@ -29414,6 +29845,26 @@ export namespace compute_beta {
      */
     requestBody?: Schema$FirewallPolicy;
   }
+  export interface Params$Resource$Firewallpolicies$Patchpacketmirroringrule
+    extends StandardParameters {
+    /**
+     * Name of the firewall policy to update.
+     */
+    firewallPolicy?: string;
+    /**
+     * The priority of the rule to patch.
+     */
+    priority?: number;
+    /**
+     * An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).
+     */
+    requestId?: string;
+
+    /**
+     * Request body metadata
+     */
+    requestBody?: Schema$FirewallPolicyRule;
+  }
   export interface Params$Resource$Firewallpolicies$Patchrule
     extends StandardParameters {
     /**
@@ -29444,6 +29895,21 @@ export namespace compute_beta {
      * Name for the attachment that will be removed.
      */
     name?: string;
+    /**
+     * An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).
+     */
+    requestId?: string;
+  }
+  export interface Params$Resource$Firewallpolicies$Removepacketmirroringrule
+    extends StandardParameters {
+    /**
+     * Name of the firewall policy to update.
+     */
+    firewallPolicy?: string;
+    /**
+     * The priority of the rule to remove from the firewall policy.
+     */
+    priority?: number;
     /**
      * An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).
      */
@@ -59903,6 +60369,97 @@ export namespace compute_beta {
     }
 
     /**
+     * Inserts a packet mirroring rule into a firewall policy.
+     *
+     * @param params - Parameters for request
+     * @param options - Optionally override request options, such as `url`, `method`, and `encoding`.
+     * @param callback - Optional callback that handles the response.
+     * @returns A promise if used with async/await, or void if used with a callback.
+     */
+    addPacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Addpacketmirroringrule,
+      options: StreamMethodOptions
+    ): GaxiosPromise<Readable>;
+    addPacketMirroringRule(
+      params?: Params$Resource$Networkfirewallpolicies$Addpacketmirroringrule,
+      options?: MethodOptions
+    ): GaxiosPromise<Schema$Operation>;
+    addPacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Addpacketmirroringrule,
+      options: StreamMethodOptions | BodyResponseCallback<Readable>,
+      callback: BodyResponseCallback<Readable>
+    ): void;
+    addPacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Addpacketmirroringrule,
+      options: MethodOptions | BodyResponseCallback<Schema$Operation>,
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    addPacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Addpacketmirroringrule,
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    addPacketMirroringRule(
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    addPacketMirroringRule(
+      paramsOrCallback?:
+        | Params$Resource$Networkfirewallpolicies$Addpacketmirroringrule
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>,
+      optionsOrCallback?:
+        | MethodOptions
+        | StreamMethodOptions
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>,
+      callback?:
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>
+    ): void | GaxiosPromise<Schema$Operation> | GaxiosPromise<Readable> {
+      let params = (paramsOrCallback ||
+        {}) as Params$Resource$Networkfirewallpolicies$Addpacketmirroringrule;
+      let options = (optionsOrCallback || {}) as MethodOptions;
+
+      if (typeof paramsOrCallback === 'function') {
+        callback = paramsOrCallback;
+        params =
+          {} as Params$Resource$Networkfirewallpolicies$Addpacketmirroringrule;
+        options = {};
+      }
+
+      if (typeof optionsOrCallback === 'function') {
+        callback = optionsOrCallback;
+        options = {};
+      }
+
+      const rootUrl = options.rootUrl || 'https://compute.googleapis.com/';
+      const parameters = {
+        options: Object.assign(
+          {
+            url: (
+              rootUrl +
+              '/compute/beta/projects/{project}/global/firewallPolicies/{firewallPolicy}/addPacketMirroringRule'
+            ).replace(/([^:]\/)\/+/g, '$1'),
+            method: 'POST',
+            apiVersion: '',
+          },
+          options
+        ),
+        params,
+        requiredParams: ['project', 'firewallPolicy'],
+        pathParams: ['firewallPolicy', 'project'],
+        context: this.context,
+      };
+      if (callback) {
+        createAPIRequest<Schema$Operation>(
+          parameters,
+          callback as BodyResponseCallback<unknown>
+        );
+      } else {
+        return createAPIRequest<Schema$Operation>(parameters);
+      }
+    }
+
+    /**
      * Inserts a rule into a firewall policy.
      *
      * @param params - Parameters for request
@@ -60438,6 +60995,100 @@ export namespace compute_beta {
     }
 
     /**
+     * Gets a packet mirroring rule of the specified priority.
+     *
+     * @param params - Parameters for request
+     * @param options - Optionally override request options, such as `url`, `method`, and `encoding`.
+     * @param callback - Optional callback that handles the response.
+     * @returns A promise if used with async/await, or void if used with a callback.
+     */
+    getPacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Getpacketmirroringrule,
+      options: StreamMethodOptions
+    ): GaxiosPromise<Readable>;
+    getPacketMirroringRule(
+      params?: Params$Resource$Networkfirewallpolicies$Getpacketmirroringrule,
+      options?: MethodOptions
+    ): GaxiosPromise<Schema$FirewallPolicyRule>;
+    getPacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Getpacketmirroringrule,
+      options: StreamMethodOptions | BodyResponseCallback<Readable>,
+      callback: BodyResponseCallback<Readable>
+    ): void;
+    getPacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Getpacketmirroringrule,
+      options: MethodOptions | BodyResponseCallback<Schema$FirewallPolicyRule>,
+      callback: BodyResponseCallback<Schema$FirewallPolicyRule>
+    ): void;
+    getPacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Getpacketmirroringrule,
+      callback: BodyResponseCallback<Schema$FirewallPolicyRule>
+    ): void;
+    getPacketMirroringRule(
+      callback: BodyResponseCallback<Schema$FirewallPolicyRule>
+    ): void;
+    getPacketMirroringRule(
+      paramsOrCallback?:
+        | Params$Resource$Networkfirewallpolicies$Getpacketmirroringrule
+        | BodyResponseCallback<Schema$FirewallPolicyRule>
+        | BodyResponseCallback<Readable>,
+      optionsOrCallback?:
+        | MethodOptions
+        | StreamMethodOptions
+        | BodyResponseCallback<Schema$FirewallPolicyRule>
+        | BodyResponseCallback<Readable>,
+      callback?:
+        | BodyResponseCallback<Schema$FirewallPolicyRule>
+        | BodyResponseCallback<Readable>
+    ):
+      | void
+      | GaxiosPromise<Schema$FirewallPolicyRule>
+      | GaxiosPromise<Readable> {
+      let params = (paramsOrCallback ||
+        {}) as Params$Resource$Networkfirewallpolicies$Getpacketmirroringrule;
+      let options = (optionsOrCallback || {}) as MethodOptions;
+
+      if (typeof paramsOrCallback === 'function') {
+        callback = paramsOrCallback;
+        params =
+          {} as Params$Resource$Networkfirewallpolicies$Getpacketmirroringrule;
+        options = {};
+      }
+
+      if (typeof optionsOrCallback === 'function') {
+        callback = optionsOrCallback;
+        options = {};
+      }
+
+      const rootUrl = options.rootUrl || 'https://compute.googleapis.com/';
+      const parameters = {
+        options: Object.assign(
+          {
+            url: (
+              rootUrl +
+              '/compute/beta/projects/{project}/global/firewallPolicies/{firewallPolicy}/getPacketMirroringRule'
+            ).replace(/([^:]\/)\/+/g, '$1'),
+            method: 'GET',
+            apiVersion: '',
+          },
+          options
+        ),
+        params,
+        requiredParams: ['project', 'firewallPolicy'],
+        pathParams: ['firewallPolicy', 'project'],
+        context: this.context,
+      };
+      if (callback) {
+        createAPIRequest<Schema$FirewallPolicyRule>(
+          parameters,
+          callback as BodyResponseCallback<unknown>
+        );
+      } else {
+        return createAPIRequest<Schema$FirewallPolicyRule>(parameters);
+      }
+    }
+
+    /**
      * Gets a rule of the specified priority.
      *
      * @param params - Parameters for request
@@ -60796,6 +61447,97 @@ export namespace compute_beta {
     }
 
     /**
+     * Patches a packet mirroring rule of the specified priority.
+     *
+     * @param params - Parameters for request
+     * @param options - Optionally override request options, such as `url`, `method`, and `encoding`.
+     * @param callback - Optional callback that handles the response.
+     * @returns A promise if used with async/await, or void if used with a callback.
+     */
+    patchPacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Patchpacketmirroringrule,
+      options: StreamMethodOptions
+    ): GaxiosPromise<Readable>;
+    patchPacketMirroringRule(
+      params?: Params$Resource$Networkfirewallpolicies$Patchpacketmirroringrule,
+      options?: MethodOptions
+    ): GaxiosPromise<Schema$Operation>;
+    patchPacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Patchpacketmirroringrule,
+      options: StreamMethodOptions | BodyResponseCallback<Readable>,
+      callback: BodyResponseCallback<Readable>
+    ): void;
+    patchPacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Patchpacketmirroringrule,
+      options: MethodOptions | BodyResponseCallback<Schema$Operation>,
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    patchPacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Patchpacketmirroringrule,
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    patchPacketMirroringRule(
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    patchPacketMirroringRule(
+      paramsOrCallback?:
+        | Params$Resource$Networkfirewallpolicies$Patchpacketmirroringrule
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>,
+      optionsOrCallback?:
+        | MethodOptions
+        | StreamMethodOptions
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>,
+      callback?:
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>
+    ): void | GaxiosPromise<Schema$Operation> | GaxiosPromise<Readable> {
+      let params = (paramsOrCallback ||
+        {}) as Params$Resource$Networkfirewallpolicies$Patchpacketmirroringrule;
+      let options = (optionsOrCallback || {}) as MethodOptions;
+
+      if (typeof paramsOrCallback === 'function') {
+        callback = paramsOrCallback;
+        params =
+          {} as Params$Resource$Networkfirewallpolicies$Patchpacketmirroringrule;
+        options = {};
+      }
+
+      if (typeof optionsOrCallback === 'function') {
+        callback = optionsOrCallback;
+        options = {};
+      }
+
+      const rootUrl = options.rootUrl || 'https://compute.googleapis.com/';
+      const parameters = {
+        options: Object.assign(
+          {
+            url: (
+              rootUrl +
+              '/compute/beta/projects/{project}/global/firewallPolicies/{firewallPolicy}/patchPacketMirroringRule'
+            ).replace(/([^:]\/)\/+/g, '$1'),
+            method: 'POST',
+            apiVersion: '',
+          },
+          options
+        ),
+        params,
+        requiredParams: ['project', 'firewallPolicy'],
+        pathParams: ['firewallPolicy', 'project'],
+        context: this.context,
+      };
+      if (callback) {
+        createAPIRequest<Schema$Operation>(
+          parameters,
+          callback as BodyResponseCallback<unknown>
+        );
+      } else {
+        return createAPIRequest<Schema$Operation>(parameters);
+      }
+    }
+
+    /**
      * Patches a rule of the specified priority.
      *
      * @param params - Parameters for request
@@ -60951,6 +61693,97 @@ export namespace compute_beta {
             url: (
               rootUrl +
               '/compute/beta/projects/{project}/global/firewallPolicies/{firewallPolicy}/removeAssociation'
+            ).replace(/([^:]\/)\/+/g, '$1'),
+            method: 'POST',
+            apiVersion: '',
+          },
+          options
+        ),
+        params,
+        requiredParams: ['project', 'firewallPolicy'],
+        pathParams: ['firewallPolicy', 'project'],
+        context: this.context,
+      };
+      if (callback) {
+        createAPIRequest<Schema$Operation>(
+          parameters,
+          callback as BodyResponseCallback<unknown>
+        );
+      } else {
+        return createAPIRequest<Schema$Operation>(parameters);
+      }
+    }
+
+    /**
+     * Deletes a packet mirroring rule of the specified priority.
+     *
+     * @param params - Parameters for request
+     * @param options - Optionally override request options, such as `url`, `method`, and `encoding`.
+     * @param callback - Optional callback that handles the response.
+     * @returns A promise if used with async/await, or void if used with a callback.
+     */
+    removePacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Removepacketmirroringrule,
+      options: StreamMethodOptions
+    ): GaxiosPromise<Readable>;
+    removePacketMirroringRule(
+      params?: Params$Resource$Networkfirewallpolicies$Removepacketmirroringrule,
+      options?: MethodOptions
+    ): GaxiosPromise<Schema$Operation>;
+    removePacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Removepacketmirroringrule,
+      options: StreamMethodOptions | BodyResponseCallback<Readable>,
+      callback: BodyResponseCallback<Readable>
+    ): void;
+    removePacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Removepacketmirroringrule,
+      options: MethodOptions | BodyResponseCallback<Schema$Operation>,
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    removePacketMirroringRule(
+      params: Params$Resource$Networkfirewallpolicies$Removepacketmirroringrule,
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    removePacketMirroringRule(
+      callback: BodyResponseCallback<Schema$Operation>
+    ): void;
+    removePacketMirroringRule(
+      paramsOrCallback?:
+        | Params$Resource$Networkfirewallpolicies$Removepacketmirroringrule
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>,
+      optionsOrCallback?:
+        | MethodOptions
+        | StreamMethodOptions
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>,
+      callback?:
+        | BodyResponseCallback<Schema$Operation>
+        | BodyResponseCallback<Readable>
+    ): void | GaxiosPromise<Schema$Operation> | GaxiosPromise<Readable> {
+      let params = (paramsOrCallback ||
+        {}) as Params$Resource$Networkfirewallpolicies$Removepacketmirroringrule;
+      let options = (optionsOrCallback || {}) as MethodOptions;
+
+      if (typeof paramsOrCallback === 'function') {
+        callback = paramsOrCallback;
+        params =
+          {} as Params$Resource$Networkfirewallpolicies$Removepacketmirroringrule;
+        options = {};
+      }
+
+      if (typeof optionsOrCallback === 'function') {
+        callback = optionsOrCallback;
+        options = {};
+      }
+
+      const rootUrl = options.rootUrl || 'https://compute.googleapis.com/';
+      const parameters = {
+        options: Object.assign(
+          {
+            url: (
+              rootUrl +
+              '/compute/beta/projects/{project}/global/firewallPolicies/{firewallPolicy}/removePacketMirroringRule'
             ).replace(/([^:]\/)\/+/g, '$1'),
             method: 'POST',
             apiVersion: '',
@@ -61269,6 +62102,34 @@ export namespace compute_beta {
      */
     requestBody?: Schema$FirewallPolicyAssociation;
   }
+  export interface Params$Resource$Networkfirewallpolicies$Addpacketmirroringrule
+    extends StandardParameters {
+    /**
+     * Name of the firewall policy to update.
+     */
+    firewallPolicy?: string;
+    /**
+     * When rule.priority is not specified, auto choose a unused priority between minPriority and maxPriority\>. This field is exclusive with rule.priority.
+     */
+    maxPriority?: number;
+    /**
+     * When rule.priority is not specified, auto choose a unused priority between minPriority and maxPriority\>. This field is exclusive with rule.priority.
+     */
+    minPriority?: number;
+    /**
+     * Project ID for this request.
+     */
+    project?: string;
+    /**
+     * An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).
+     */
+    requestId?: string;
+
+    /**
+     * Request body metadata
+     */
+    requestBody?: Schema$FirewallPolicyRule;
+  }
   export interface Params$Resource$Networkfirewallpolicies$Addrule
     extends StandardParameters {
     /**
@@ -61372,6 +62233,21 @@ export namespace compute_beta {
      */
     resource?: string;
   }
+  export interface Params$Resource$Networkfirewallpolicies$Getpacketmirroringrule
+    extends StandardParameters {
+    /**
+     * Name of the firewall policy to which the queried rule belongs.
+     */
+    firewallPolicy?: string;
+    /**
+     * The priority of the rule to get from the firewall policy.
+     */
+    priority?: number;
+    /**
+     * Project ID for this request.
+     */
+    project?: string;
+  }
   export interface Params$Resource$Networkfirewallpolicies$Getrule
     extends StandardParameters {
     /**
@@ -61450,6 +62326,30 @@ export namespace compute_beta {
      */
     requestBody?: Schema$FirewallPolicy;
   }
+  export interface Params$Resource$Networkfirewallpolicies$Patchpacketmirroringrule
+    extends StandardParameters {
+    /**
+     * Name of the firewall policy to update.
+     */
+    firewallPolicy?: string;
+    /**
+     * The priority of the rule to patch.
+     */
+    priority?: number;
+    /**
+     * Project ID for this request.
+     */
+    project?: string;
+    /**
+     * An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).
+     */
+    requestId?: string;
+
+    /**
+     * Request body metadata
+     */
+    requestBody?: Schema$FirewallPolicyRule;
+  }
   export interface Params$Resource$Networkfirewallpolicies$Patchrule
     extends StandardParameters {
     /**
@@ -61484,6 +62384,25 @@ export namespace compute_beta {
      * Name for the attachment that will be removed.
      */
     name?: string;
+    /**
+     * Project ID for this request.
+     */
+    project?: string;
+    /**
+     * An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. The request ID must be a valid UUID with the exception that zero UUID is not supported ( 00000000-0000-0000-0000-000000000000).
+     */
+    requestId?: string;
+  }
+  export interface Params$Resource$Networkfirewallpolicies$Removepacketmirroringrule
+    extends StandardParameters {
+    /**
+     * Name of the firewall policy to update.
+     */
+    firewallPolicy?: string;
+    /**
+     * The priority of the rule to remove from the firewall policy.
+     */
+    priority?: number;
     /**
      * Project ID for this request.
      */
@@ -86920,7 +87839,7 @@ export namespace compute_beta {
     }
 
     /**
-     * Returns the specified Region resource. To decrease latency for this method, you can optionally omit any unneeded information from the response by using a field mask. This practice is especially recommended for unused quota information (the `quotas` field). To exclude one or more fields, set your request's `fields` query parameter to only include the fields you need. For example, to only include the `id` and `selfLink` fields, add the query parameter `?fields=id,selfLink` to your request.
+     * Returns the specified Region resource. To decrease latency for this method, you can optionally omit any unneeded information from the response by using a field mask. This practice is especially recommended for unused quota information (the `quotas` field). To exclude one or more fields, set your request's `fields` query parameter to only include the fields you need. For example, to only include the `id` and `selfLink` fields, add the query parameter `?fields=id,selfLink` to your request. This method fails if the quota information is unavailable for the region and if the organization policy constraint compute.requireBasicQuotaInResponse is enforced. This constraint, when enforced, disables the fail-open behaviour when quota information (the `items.quotas` field) is unavailable for the region. It is recommended to use the default setting for the constraint unless your application requires the fail-closed behaviour for this method.
      *
      * @param params - Parameters for request
      * @param options - Optionally override request options, such as `url`, `method`, and `encoding`.
