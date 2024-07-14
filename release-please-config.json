@@ -299,6 +299,8 @@
     "src/apis/meet": {},
     "src/apis/pollen": {},
     "src/apis/airquality": {},
-    "src/apis/apim": {}
+    "src/apis/apim": {},
+    "src/apis/css": {},
+    "src/apis/adsenseplatform": {}
   }
 }
